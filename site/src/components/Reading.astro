@@ -1,0 +1,90 @@
+---
+// The reading page: opening (kicker, headline, standfirst in the text column;
+// byline and TOC in the margin), body in the margin + text grid, end matter,
+// then the neighbouring reads. Article and project pages fill the slots.
+// See DESIGN.md 阅读声部.
+interface Link { href: string; title: string }
+interface Props {
+  kicker: { label: string; href: string };
+  title: string;
+  name: string;
+  summary: string;
+  body: string | undefined;
+  idPrefix: string;
+  older?: Link;
+  newer?: Link;
+}
+const { kicker, title, name, summary, body, idPrefix, older, newer } = Astro.props;
+const sections = (body ?? '').split('\n').filter((l) => l.startsWith('## ')).length;
+---
+<section class="shell opening article-opening">
+  <div class="read-head">
+    <div class="rh-text">
+      <p class="kicker"><a href={kicker.href}>{kicker.label}</a></p>
+      <h1 class="read-title" style={`view-transition-name: ${name};`}>{title}</h1>
+      <p class="read-lede">{summary}</p>
+    </div>
+    <div class="rh-margin">
+      <p class="meta-line"><slot name="byline" /></p>
+      {sections > 0 && (
+        <details class="toc-mobile" id="toc-mobile">
+          <summary>本文目录<span class="toc-count"> · {sections} 节</span></summary>
+          <nav class="toc" id="toc-m" aria-label="本页小节"></nav>
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<section class="shell section read-section">
+  <div class="article-layout read-layout">
+    <article class="prose article-body read-body" data-id-prefix={idPrefix}>
+      <slot />
+      <footer class="read-end">
+        <slot name="end" />
+        {(newer || older) && (
+          <nav class="read-next" aria-label="相邻页面">
+            {older && (<a href={older.href}><span class="label">下一篇</span><span class="t">{older.title}</span></a>)}
+            {newer && (<a href={newer.href}><span class="label">上一篇</span><span class="t">{newer.title}</span></a>)}
+          </nav>
+        )}
+      </footer>
+    </article>
+  </div>
+</section>
+
+<script>
+  const body = document.querySelector<HTMLElement>('.read-body');
+  const prefix = body?.dataset.idPrefix ?? 's';
+  const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('.read-body h2'));
+  const toc = document.getElementById('toc-m');
+  headings.forEach((h, i) => {
+    h.id = h.id || `${prefix}-${i + 1}`;
+    const a = document.createElement('a');
+    a.href = `#${h.id}`;
+    a.textContent = h.textContent ?? '';
+    toc?.append(a);
+  });
+
+  // In the wide layout the TOC is margin matter and reads open, like a
+  // printed contents column; narrow screens keep it folded above the text.
+  const details = document.getElementById('toc-mobile') as HTMLDetailsElement | null;
+  const wide = matchMedia('(min-width: 1152px)');
+  if (details && wide.matches) details.open = true;
+  toc?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a') && !wide.matches) details?.removeAttribute('open');
+  });
+
+  // The masthead steps aside while reading down and returns on any upward
+  // scroll, so navigation is one flick away and never covers the text.
+  const root = document.documentElement;
+  let lastY = window.scrollY;
+  function retract() {
+    const y = window.scrollY;
+    if (y < 120 || y < lastY - 4) root.dataset.chrome = 'shown';
+    else if (y > lastY + 4) root.dataset.chrome = 'hidden';
+    lastY = y;
+  }
+  addEventListener('scroll', retract, { passive: true });
+  retract();
+</script>

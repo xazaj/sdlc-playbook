@@ -2,7 +2,8 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { allArticles, allEntries, formatDate, readingMinutes } from '../../lib/catalog';
+import Reading from '../../components/Reading.astro';
+import { allArticles, allEntries, longDate, readingMinutes } from '../../lib/catalog';
 
 export const getStaticPaths = (async () => {
   const articles = await allArticles();
@@ -21,95 +22,34 @@ const minutes = readingMinutes(article.body);
 const host = new URL(d.source).host.replace(/^www\./, '');
 const entries = d.related.length ? await allEntries() : [];
 const related = entries.filter((e) => d.related.includes(e.data.name));
-// Print dates, not field values: 2026 年 12 月 18 日.
-const longDate = (t: Date) => `${t.getUTCFullYear()} 年 ${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日`;
-const sections = (article.body ?? '').split('\n').filter((l) => l.startsWith('## ')).length;
+const link = (a: typeof article | undefined) => a && { href: `${base}/articles/${a.data.name}/`, title: a.data.title };
 ---
 <Base title={d.title} description={d.summary} reading>
-  <section class="shell opening article-opening">
-    <div class="read-head">
-      <div class="rh-text">
-        <p class="kicker"><a href={`${base}/articles/`}>文章</a></p>
-        <h1 class="read-title" style={`view-transition-name: ${d.name};`}>{d.title}</h1>
-        <p class="read-lede">{d.summary}</p>
-      </div>
-      <!-- The byline and the TOC hang in the margin column, like the captions below. -->
-      <div class="rh-margin">
-        <p class="meta-line">
-          {d.author && <span class="mi who">{d.author}</span>}
-          <time class="mi" datetime={d.date.toISOString().slice(0, 10)}>{longDate(d.date)}</time>
-          <span class="mi">约 {minutes} 分钟</span>
-          <a class="mi" href={d.source}>{host} ↗</a>
-          {d.translated && <span class="mi">中文全译</span>}
-        </p>
-        <details class="toc-mobile" id="toc-mobile">
-          <summary>本文目录<span class="toc-count"> · {sections} 节</span></summary>
-          <nav class="toc" id="toc-m" aria-label="本页小节"></nav>
-        </details>
-      </div>
-    </div>
-  </section>
+  <Reading
+    kicker={{ label: '文章', href: `${base}/articles/` }}
+    title={d.title} name={d.name} summary={d.summary} body={article.body}
+    idPrefix="a" older={link(older)} newer={link(newer)}
+  >
+    <Fragment slot="byline">
+      {d.author && <span class="mi who">{d.author}</span>}
+      <time class="mi" datetime={d.date.toISOString().slice(0, 10)}>{longDate(d.date)}</time>
+      <span class="mi">约 {minutes} 分钟</span>
+      <a class="mi" href={d.source}>{host} ↗</a>
+      {d.translated && <span class="mi">中文全译</span>}
+    </Fragment>
 
-  <section class="shell section read-section">
-    <div class="article-layout read-layout">
-      <article class="prose article-body read-body">
-        <Content />
-        <footer class="read-end">
-          <p class="read-source">
-            来源：{d.author && <>{d.author}，</>}<a href={d.source}>{host} ↗</a>{d.translated && <> · 中文全译</>}
-          </p>
-          {related.length > 0 && (
-            <div class="read-related">
-              <span class="label">相关条目</span>
-              {related.map((e) => (<span class="badge"><a href={`${base}/entries/${e.data.name}/`}>{e.data.title}</a></span>))}
-            </div>
-          )}
-          {(newer || older) && (
-            <nav class="read-next" aria-label="相邻文章">
-              {older && (<a href={`${base}/articles/${older.data.name}/`}><span class="label">下一篇</span><span class="t">{older.data.title}</span></a>)}
-              {newer && (<a href={`${base}/articles/${newer.data.name}/`}><span class="label">上一篇</span><span class="t">{newer.data.title}</span></a>)}
-            </nav>
-          )}
-        </footer>
-      </article>
-    </div>
-  </section>
+    <Content />
 
-  <script>
-    const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('.article-body h2'));
-    const tocs = [document.getElementById('toc-m')];
-    headings.forEach((h, i) => {
-      h.id = h.id || `a-${i + 1}`;
-      for (const toc of tocs) {
-        const a = document.createElement('a');
-        a.href = `#${h.id}`;
-        a.textContent = h.textContent ?? '';
-        toc?.append(a);
-      }
-    });
-    const mobile = document.getElementById('toc-mobile');
-    if (!headings.length) mobile?.remove();
-    // In the wide layout the TOC is margin matter and reads open, like a
-    // printed contents column; narrow screens keep it folded above the text.
-    const wide = matchMedia('(min-width: 1152px)');
-    if (mobile && wide.matches) mobile.open = true;
-    document.getElementById('toc-m')?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a') && !wide.matches) mobile?.removeAttribute('open');
-    });
-
-    // The masthead steps aside while reading down and returns on any upward
-    // scroll, so navigation is one flick away and never covers the text.
-    const root = document.documentElement;
-    let lastY = window.scrollY;
-    function retract() {
-      const y = window.scrollY;
-      if (y < 120 || y < lastY - 4) root.dataset.chrome = 'shown';
-      else if (y > lastY + 4) root.dataset.chrome = 'hidden';
-      lastY = y;
-    }
-
-    function onScroll() { retract(); }
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  </script>
+    <Fragment slot="end">
+      <p class="read-source">
+        来源：{d.author && <>{d.author}，</>}<a href={d.source}>{host} ↗</a>{d.translated && <> · 中文全译</>}
+      </p>
+      {related.length > 0 && (
+        <div class="read-related">
+          <span class="label">相关条目</span>
+          {related.map((e) => (<span class="badge"><a href={`${base}/entries/${e.data.name}/`}>{e.data.title}</a></span>))}
+        </div>
+      )}
+    </Fragment>
+  </Reading>
 </Base>

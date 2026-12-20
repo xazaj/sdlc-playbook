@@ -871,7 +871,7 @@ html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
     height: 0; overflow: visible;
   }
   .reading .rh-margin .meta-line { flex-direction: column; align-items: flex-start; gap: var(--s1); margin-top: 0; }
-  .reading .rh-margin .toc-mobile { margin-top: var(--s5); padding-top: var(--s2); border-top: 1px solid var(--border); }
+  .reading .rh-margin .toc-mobile { margin-top: var(--s6); padding-top: var(--s2); border-top: 1px solid var(--ink); }
   .reading .rh-margin .toc-mobile summary { padding-block: 0; font-size: 13px; line-height: 18px; }
   .reading .rh-margin .toc {
     margin-top: var(--s3); font-size: 13px; line-height: 18px; gap: var(--s2);
@@ -1024,3 +1024,52 @@ html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
 .reading .prose .read-next a:hover { text-decoration: none; }
 .reading .prose .read-next a { color: var(--ink); }
 .reading .prose .read-next a:hover { color: var(--accent); }
+
+/* Reading pages print the repo card as a magazine fact box: square, a ink
+   rule on top, one tone darker than the paper, no outline. Its data layout
+   is unchanged; only the frame follows the page. */
+.reading .repo-card {
+  border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border);
+  border-radius: 0; background: transparent;
+  padding-inline: 0;
+}
+.reading .repo-card .rc-title { font-size: 20px; line-height: 28px; }
+.reading .repo-card .rc-langs { height: 2px; }
+.reading .repo-card:hover { border-color: var(--ink); }
+.reading .repo-card .rc-snapshot { font-family: var(--sans); }
+.reading .repo-card .rc-commit { font-family: var(--mono); }
+.reading .repo-card .rc-when, .reading .repo-card .rc-commit { white-space: nowrap; }
+.reading .read-body > .repo-card { margin-bottom: 0; }
+
+/* Margin bylines are narrow: long values (a repo path) wrap at their own
+   break points instead of running into the text column. */
+@media (min-width: 1152px) {
+  .reading .rh-margin .meta-line .mi { white-space: normal; overflow-wrap: break-word; }
+}
+
+/* A reading column never scrolls sideways: table cells wrap, the first
+   column takes the narrower share. */
+@media (max-width: 720px) {
+  .reading .prose table { display: table; white-space: normal; table-layout: fixed; }
+  .reading .prose :is(th, td):first-child { width: 40%; }
+}
+
+/* Inline code in running text is set, not boxed: mono at 0.9em in ink. Code
+   blocks and prompts keep their cards; they are data, not text. */
+.reading .prose :not(pre) > code { background: none; border: 0; padding: 0; font-size: 0.9em; color: var(--ink); }
+
+/* The reading voice sets every .prose paragraph at 18px serif; the fact box
+   is data and keeps its own sizes (it is a .prose child, so it needs the
+   extra class to win). Repo names break only at the slash. */
+.reading .prose .repo-card .rc-desc { font-size: 14px; line-height: 20px; color: var(--text-2); }
+.reading .prose .repo-card .rc-snapshot { font-size: 13px; line-height: 18px; color: var(--text-3); }
+.reading .repo-card .rc-commit { font-size: 0.92em; }
+.reading .repo-card :is(.rc-owner, .rc-name) { white-space: nowrap; }
+
+/* Fact-box tags are a printed line, not filter chips. */
+.reading .repo-card .rc-tags { gap: 0; }
+.reading .repo-card .rc-tags .badge { height: auto; padding: 0; border: 0; border-radius: 0; color: var(--text-3); font-size: 13px; line-height: 18px; }
+.reading .repo-card .rc-tags .badge + .badge::before { content: "·"; margin-inline: var(--s2); }
+@media (max-width: 720px) {
+  .reading .prose :is(th, td) { padding-right: var(--s3); }
+}

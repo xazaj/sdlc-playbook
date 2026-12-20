@@ -41,7 +41,7 @@ const stats = (
 <a class="repo-card" href={data.repo}>
   <span class="rc-top">
     <span class="rc-title">
-      <span class="rc-owner">{owner}/</span><span class="rc-name">{name}</span>
+      <span class="rc-owner">{owner}/</span><wbr /><span class="rc-name">{name}</span>
       <span class="rc-arrow" aria-hidden="true">↗</span>
     </span>
     {avatar && <img class="rc-avatar" src={avatar} alt="" width="48" height="48" loading="lazy" />}
@@ -80,7 +80,7 @@ const stats = (
       the site's label-left/value-right idiom, and it gives the card's bottom
       edge a right-hand anchor without borrowing anyone's wordmark. */}
   <p class="rc-snapshot">
-    <span>数据截至 {formatDate(data.evaluated_at)} · commit {data.pinned_commit.slice(0, 7)}</span>
+    <span><span class="rc-when">数据截至 {formatDate(data.evaluated_at)}</span> · <span class="rc-commit">commit {data.pinned_commit.slice(0, 7)}</span></span>
     {data.license && <span>{data.license}</span>}
   </p>
 

@@ -84,6 +84,11 @@ export function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Print dates for reading pages: 2026 年 12 月 18 日, not a field value. */
+export function longDate(date: Date): string {
+  return `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+}
+
 export async function allCategories(): Promise<Category[]> {
   const cats = await getCollection('categories');
   return cats.sort((a, b) => a.data.order - b.data.order);
