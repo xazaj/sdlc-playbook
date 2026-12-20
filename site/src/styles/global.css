@@ -812,3 +812,188 @@ dialog.search .copy-note {
   .repo-card .rc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); }
   .repo-card .rc-title { font-size: 20px; line-height: 28px; }
 }
+
+/* ---------- reading voice ---------- */
+
+/* Long reads (body.reading) are set like a briefing page in a weekly:
+   flat warm paper, near-black ink, a 34-character text column, and a left
+   margin column that carries figure numbers and captions. Interface chrome
+   keeps the Geist voice. One accent, an indigo ink derived from the design
+   seed, marks the kicker, figure numbers, the current section and the end
+   mark. See DESIGN.md 阅读声部. */
+.reading {
+  --bg: #fbfaf7;              /* paper: flat tone, no texture */
+  --bg-2: #f3f1ea;
+  --gray-200: #e6e3dc;
+  --border: #e6e3dc;
+  --ink: #1a1a1a;             /* 16.7:1 on paper */
+  --accent: #33297a;          /* 11.6:1 on paper */
+  --margin-col: 176px;
+  --text-col: 612px;          /* 34 CJK characters at 18px */
+  --col-gap: var(--s8);
+}
+.end-mark { display: none; }
+
+/* Masthead steps aside while reading down; see the page script. */
+.reading .masthead { transition: transform 200ms ease; }
+html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
+.reading .masthead :is(.doc-meta, [data-tab-link]) { display: none; }
+@media (max-width: 600px) {
+  .reading .masthead nav.primary a:not([href$="/articles/"]) { display: none; }
+  .reading .masthead .inner { flex-wrap: nowrap; }
+}
+
+/* Opening: kicker, headline, standfirst, byline, aligned to the text column. */
+.reading .opening { padding-block: var(--s16) var(--s8); }
+.reading .read-head { max-width: calc(var(--text-col) + 148px); }
+/* The reading block is centred on the page: margin column + text column,
+   nothing to the right. The opening aligns with the text column. */
+.reading .read-head, .reading .read-layout {
+  width: 100%; max-width: calc(var(--margin-col) + var(--col-gap) + var(--text-col));
+  margin-inline: auto;
+}
+@media (min-width: 1152px) {
+  .reading .read-head > * { margin-left: calc(var(--margin-col) + var(--col-gap)); }
+}
+.reading .kicker { font-size: 13px; line-height: 18px; font-weight: var(--w-semibold); color: var(--accent); }
+.reading .kicker a { color: inherit; }
+.reading .search-trigger { border: 0; background: none; box-shadow: none; padding-inline: 0; height: auto; }
+.reading .search-trigger kbd { display: none; }
+.reading .opening .read-title {
+  margin-top: var(--s3); max-width: none;
+  font-size: 40px; line-height: 48px; font-weight: var(--w-heading); letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.reading .read-lede {
+  margin-top: var(--s5); max-width: var(--text-col);
+  font-family: var(--font-serif); font-size: 20px; line-height: 34px; letter-spacing: 0.01em;
+  color: var(--text-2);
+}
+.reading .meta-line { margin-top: var(--s5); }
+.reading .meta-line { column-gap: var(--s2); }
+.reading .meta-line .mi { white-space: nowrap; }
+/* The separator rides on the item before it, so no line starts with one. */
+.reading .meta-line .mi:not(:last-child)::after { content: "·"; margin-left: var(--s2); color: var(--text-3); }
+.reading .meta-line .who { color: var(--ink); font-weight: var(--w-medium); }
+.reading .meta-line a { color: var(--text-3); }
+.reading .meta-line a:hover { color: var(--accent); }
+
+/* Body: margin column + text column. Every block sits in the text column;
+   figures span both and put their caption in the margin. */
+.reading .read-section { padding-top: 0; }
+.reading .read-layout { display: block; }
+.reading .read-body {
+  max-width: none;
+  display: grid;
+  grid-template-columns: [margin] var(--margin-col) [text] minmax(0, var(--text-col));
+  column-gap: var(--col-gap);
+  align-content: start;
+}
+.reading .read-body > * { grid-column: text; }
+.reading .read-body > * + * { margin-top: var(--s5); }
+.reading .prose :is(p, li, dt, dd, blockquote) { font-size: 18px; line-height: 32px; color: var(--ink); }
+.reading .prose li + li { margin-top: var(--s2); }
+.reading .prose strong { color: var(--ink); }
+.reading .prose h2 {
+  margin-top: var(--s16);
+  font-family: var(--sans); font-size: 24px; line-height: 32px; font-weight: var(--w-heading);
+  letter-spacing: -0.008em; color: var(--ink);
+}
+.reading .prose h3 {
+  margin-top: var(--s10);
+  font-family: var(--sans); font-size: 20px; line-height: 28px; font-weight: var(--w-heading); color: var(--ink);
+}
+.reading .prose :is(h2, h3) + * { margin-top: var(--s4); }
+.reading .prose blockquote { border-left: 1px solid var(--ink); padding-left: var(--s5); }
+
+/* Links read as text with a quiet accent underline; colour comes on hover. */
+.reading .prose a:not(.fig-link, .repo-card) {
+  color: inherit;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.reading .prose a:not(.fig-link, .repo-card):hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+/* Figures. The image keeps the text column; the caption hangs in the margin,
+   topped by an ink rule, numbered in the accent. The cover spans both. */
+.reading .read-body > figure.fig {
+  grid-column: margin / -1;
+  display: grid; grid-template-columns: subgrid;
+  margin-block: var(--s8);
+}
+.reading .read-body > figure.fig + * { margin-top: 0; }
+.reading .fig-link { grid-column: 2; grid-row: 1; display: block; cursor: zoom-in; }
+.reading .article-body .fig img { width: 100%; border: 1px solid var(--border); border-radius: 0; }
+.reading .fig figcaption {
+  grid-column: 1; grid-row: 1; align-self: start;
+  padding-top: var(--s2); border-top: 1px solid var(--ink);
+  font-size: 13px; line-height: 18px; color: var(--text-2);
+}
+.reading .fig-no { display: block; margin-bottom: var(--s1); font-weight: var(--w-semibold); color: var(--accent); }
+.reading .read-body > figure.fig-cover { margin-top: 0; }
+.reading .fig-cover .fig-link { cursor: default; }
+
+.reading .end-mark { display: inline; margin-left: 0.5em; color: var(--accent); }
+
+/* Navigation: the rail TOC on wide screens, a native disclosure otherwise. */
+.reading .read-body > .toc-mobile { margin-bottom: var(--s8); border-top: 1px solid var(--ink); }
+.toc-mobile summary { list-style: none; }
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile .toc-count { color: var(--text-3); font-weight: var(--w-regular); }
+.toc-mobile[open] .toc-count { color: var(--accent); }
+.reading .read-body > .toc-mobile + * { margin-top: 0; }
+.toc-mobile summary { padding-block: var(--s3); font-size: 14px; line-height: 20px; font-weight: var(--w-medium); cursor: pointer; }
+.toc-mobile .toc { padding-bottom: var(--s4); }
+
+/* End matter: source, then the next read. */
+.reading .read-end { margin-top: var(--s16); }
+.reading .prose .read-source {
+  padding-top: var(--s2); border-top: 1px solid var(--ink);
+  font-family: var(--sans); font-size: 13px; line-height: 18px; color: var(--text-2); letter-spacing: normal;
+}
+.reading .prose .read-source a { color: inherit; }
+.read-related { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); font-size: 13px; line-height: 18px; }
+.read-related .label { color: var(--text-3); margin-right: var(--s1); }
+.read-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); margin-top: var(--s8); }
+.read-next a {
+  display: flex; flex-direction: column; gap: var(--s1);
+  padding-top: var(--s3); border-top: 1px solid var(--ink); color: var(--ink);
+}
+.read-next a:hover { color: var(--accent); text-decoration: none; }
+.read-next .label { font-size: 13px; line-height: 18px; color: var(--text-3); }
+.read-next .t { font-size: 16px; line-height: 24px; font-weight: var(--w-semibold); }
+
+/* Below the width the three columns need, the margin folds into the text:
+   captions drop under their image, the TOC becomes a disclosure. */
+@media (max-width: 1151px) {
+  .reading .read-head, .reading .read-layout { max-width: var(--text-col); margin-inline: 0; }
+  .reading .read-body { grid-template-columns: [text] minmax(0, 1fr); }
+  .reading .read-body > figure.fig { grid-column: text; display: flex; flex-direction: column; }
+  .reading .fig figcaption { margin-top: var(--s3); align-self: stretch; }
+}
+@media (max-width: 600px) {
+  .reading .opening { padding-block: var(--s10) var(--s6); }
+  .reading .opening .read-title { font-size: 32px; line-height: 40px; letter-spacing: -0.01em; }
+  .reading .read-lede { font-size: 18px; line-height: 30px; }
+  .reading .prose :is(p, li, dt, dd, blockquote) { font-size: 17px; line-height: 30px; }
+  .read-next { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading .masthead { transition: none; }
+}
+
+/* Paper, literally: print drops the chrome and keeps the page. */
+@media print {
+  @page { margin: 18mm 16mm; }
+  .reading { --bg: #ffffff; }
+  .reading :is(.masthead, .toc-mobile, .read-next, footer.site-footer, .skip) { display: none !important; }
+  .reading .read-layout { display: block; }
+  .reading .prose a:not(.fig-link) { text-decoration: none; }
+  .reading .fig, .reading .prose h2 { break-inside: avoid; }
+  .reading .prose h2 { break-after: avoid; }
+}
+/* End-matter navigation is chrome, not running text: no body-link underline. */
+.reading .prose .read-next a,
+.reading .prose .read-next a:hover { text-decoration: none; }
+.reading .prose .read-next a { color: var(--ink); }
+.reading .prose .read-next a:hover { color: var(--accent); }

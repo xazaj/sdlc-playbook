@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import rehypeFigures from './src/lib/rehype-figures.mjs';
 
 // Served under the repository path of an account-wide Pages custom domain:
 // https://aibrev.com/sdlc-playbook. The domain is set in the account's Pages
@@ -13,5 +14,7 @@ export default defineConfig({
     // Prompts are meant to be copied, not read as code: inline highlight
     // colours would fight the dark prompt block.
     syntaxHighlight: false,
+    // Lone images become numbered figures; see the plugin header.
+    rehypePlugins: [rehypeFigures],
   },
 });

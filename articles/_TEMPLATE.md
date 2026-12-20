@@ -16,6 +16,8 @@ articles/<name>.md 使用。
 必填字段：name title summary date source
 related 填 registry/ 里的条目名，文章页右栏会互链；没有就留空数组。
 排版按 DESIGN.md 的「文章」一节；页面随首批文章一起构建，不留空归档页。
+配图：每张图单独成段，![alt](src "图注")；alt 写给屏幕阅读器，引号里的图注
+页面可见、自动编号。题图的 alt 以「题图」开头，不写图注。
 标题：原文有标题就译其原题；没有就为成稿定最切题的一个，不套模板后缀。
 
 收录三门槛（见 CONTRIBUTING.md「新增文章」）：

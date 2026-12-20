@@ -6,10 +6,14 @@ import { allArticles, allEntries, formatDate, readingMinutes } from '../../lib/c
 
 export const getStaticPaths = (async () => {
   const articles = await allArticles();
-  return articles.map((article) => ({ params: { id: article.data.name }, props: { article } }));
+  // allArticles is newest first: the "next" read is the one just older.
+  return articles.map((article, i) => ({
+    params: { id: article.data.name },
+    props: { article, newer: articles[i - 1], older: articles[i + 1] },
+  }));
 }) satisfies GetStaticPaths;
 
-const { article } = Astro.props;
+const { article, newer, older } = Astro.props;
 const d = article.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { Content } = await render(article);
@@ -17,74 +21,86 @@ const minutes = readingMinutes(article.body);
 const host = new URL(d.source).host.replace(/^www\./, '');
 const entries = d.related.length ? await allEntries() : [];
 const related = entries.filter((e) => d.related.includes(e.data.name));
+// Print dates, not field values: 2026 年 12 月 18 日.
+const longDate = (t: Date) => `${t.getUTCFullYear()} 年 ${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日`;
+const sections = (article.body ?? '').split('\n').filter((l) => l.startsWith('## ')).length;
 ---
-<Base title={d.title} description={d.summary}>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-
+<Base title={d.title} description={d.summary} reading>
   <section class="shell opening article-opening">
-    <div class="measure-wide">
-      <p class="t-meta"><a href={`${base}/articles/`}>文章</a>{d.tags.length > 0 && ` · ${d.tags.join(' / ')}`}</p>
-      <h1 class="t-page" style={`margin-top: 8px; view-transition-name: ${d.name};`}>{d.title}</h1>
-      <p class="t-lede">{d.summary}</p>
+    <div class="read-head">
+      <p class="kicker"><a href={`${base}/articles/`}>文章</a></p>
+      <h1 class="read-title" style={`view-transition-name: ${d.name};`}>{d.title}</h1>
+      <p class="read-lede">{d.summary}</p>
       <p class="meta-line">
-        <span class="mono">{formatDate(d.date)}</span>
-        <span aria-hidden="true">·</span>
-        <span class="mono">{minutes} 分钟</span>
-        <span aria-hidden="true">·</span>
-        <a href={d.source}>{host} ↗</a>
-        {d.author && (<><span aria-hidden="true">·</span><span>{d.author}</span></>)}
+        {d.author && <span class="mi who">{d.author}</span>}
+        <time class="mi" datetime={d.date.toISOString().slice(0, 10)}>{longDate(d.date)}</time>
+        <span class="mi">约 {minutes} 分钟</span>
+        <a class="mi" href={d.source}>{host} ↗</a>
+        {d.translated && <span class="mi">中文全译</span>}
       </p>
     </div>
   </section>
 
-  <div class="shell"><hr class="rule-strong" /></div>
-  <section class="shell section">
-    <div class="article-layout">
-    <article class="prose article-body">
-      <Content />
-      <footer class="source-card">
-        <span class="label">来源</span>
-        {d.author && <span class="who">{d.author}</span>}
-        <a href={d.source}>{host} ↗</a>
-        {d.translated && <span class="tag">中文全译</span>}
-      </footer>
-    </article>
-    <aside class="rail">
-      {related.length > 0 && (
-        <div class="rail-block">
-          <p class="t-meta">相关条目</p>
-          <div class="byline" style="margin-top: 8px;">
-            {related.map((e) => (<span class="badge"><a href={`${base}/entries/${e.data.name}/`}>{e.data.title}</a></span>))}
-          </div>
-        </div>
-      )}
-      <nav class="toc" id="toc" aria-label="本页小节"></nav>
-    </aside>
+  <section class="shell section read-section">
+    <div class="article-layout read-layout">
+      <article class="prose article-body read-body">
+        <details class="toc-mobile" id="toc-mobile">
+          <summary>本文目录<span class="toc-count"> · {sections} 节</span></summary>
+          <nav class="toc" id="toc-m" aria-label="本页小节"></nav>
+        </details>
+        <Content />
+        <footer class="read-end">
+          <p class="read-source">
+            来源：{d.author && <>{d.author}，</>}<a href={d.source}>{host} ↗</a>{d.translated && <> · 中文全译</>}
+          </p>
+          {related.length > 0 && (
+            <div class="read-related">
+              <span class="label">相关条目</span>
+              {related.map((e) => (<span class="badge"><a href={`${base}/entries/${e.data.name}/`}>{e.data.title}</a></span>))}
+            </div>
+          )}
+          {(newer || older) && (
+            <nav class="read-next" aria-label="相邻文章">
+              {older && (<a href={`${base}/articles/${older.data.name}/`}><span class="label">下一篇</span><span class="t">{older.data.title}</span></a>)}
+              {newer && (<a href={`${base}/articles/${newer.data.name}/`}><span class="label">上一篇</span><span class="t">{newer.data.title}</span></a>)}
+            </nav>
+          )}
+        </footer>
+      </article>
     </div>
   </section>
 
   <script>
-    const toc = document.getElementById('toc');
     const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('.article-body h2'));
+    const tocs = [document.getElementById('toc-m')];
     headings.forEach((h, i) => {
       h.id = h.id || `a-${i + 1}`;
-      const a = document.createElement('a');
-      a.href = `#${h.id}`;
-      a.textContent = h.textContent ?? '';
-      toc?.append(a);
+      for (const toc of tocs) {
+        const a = document.createElement('a');
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent ?? '';
+        toc?.append(a);
+      }
+    });
+    const mobile = document.getElementById('toc-mobile');
+    if (!headings.length) mobile?.remove();
+    document.getElementById('toc-m')?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) mobile?.removeAttribute('open');
     });
 
-    // Reading progress: a hairline under the header that fills with the page.
-    // Scroll itself is the state change; there is no transition to disable.
-    const bar = document.getElementById('progress');
-    function paintProgress() {
-      if (!bar) return;
-      const doc = document.scrollingElement;
-      if (!doc) return;
-      const max = doc.scrollHeight - window.innerHeight;
-      bar.style.width = max > 0 ? `${(doc.scrollTop / max) * 100}%` : '0%';
+    // The masthead steps aside while reading down and returns on any upward
+    // scroll, so navigation is one flick away and never covers the text.
+    const root = document.documentElement;
+    let lastY = window.scrollY;
+    function retract() {
+      const y = window.scrollY;
+      if (y < 120 || y < lastY - 4) root.dataset.chrome = 'shown';
+      else if (y > lastY + 4) root.dataset.chrome = 'hidden';
+      lastY = y;
     }
-    addEventListener('scroll', paintProgress, { passive: true });
-    paintProgress();
+
+    function onScroll() { retract(); }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   </script>
 </Base>
