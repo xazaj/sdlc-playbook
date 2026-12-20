@@ -838,6 +838,8 @@ dialog.search .copy-note {
 .reading .masthead { transition: transform 200ms ease; }
 html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
 .reading .masthead :is(.doc-meta, [data-tab-link]) { display: none; }
+/* The masthead shares the reading block's edges, like a running head. */
+.reading .masthead .inner { max-width: calc(var(--margin-col) + var(--col-gap) + var(--text-col) + 2 * var(--edge)); }
 @media (max-width: 600px) {
   .reading .masthead nav.primary a:not([href$="/articles/"]) { display: none; }
   .reading .masthead .inner { flex-wrap: nowrap; }
@@ -852,8 +854,30 @@ html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
   width: 100%; max-width: calc(var(--margin-col) + var(--col-gap) + var(--text-col));
   margin-inline: auto;
 }
+/* Wide: the opening uses the body's two columns. Headline and standfirst
+   take the text column; byline and TOC stack in the margin, under the same
+   ink rule as a caption. Narrow: byline follows the standfirst, TOC below. */
+.reading .rh-margin { margin-top: var(--s6); padding-top: var(--s2); border-top: 1px solid var(--ink); }
 @media (min-width: 1152px) {
-  .reading .read-head > * { margin-left: calc(var(--margin-col) + var(--col-gap)); }
+  .reading .read-head {
+    display: grid;
+    grid-template-columns: [margin] var(--margin-col) [text] minmax(0, var(--text-col));
+    column-gap: var(--col-gap);
+  }
+  .reading .rh-text { grid-column: text; grid-row: 1; }
+  .reading .rh-margin {
+    grid-column: margin; grid-row: 1; align-self: start; margin-top: 0;
+    /* Out of the row's height: opening the TOC must not push the body down. */
+    height: 0; overflow: visible;
+  }
+  .reading .rh-margin .meta-line { flex-direction: column; align-items: flex-start; gap: var(--s1); margin-top: 0; }
+  .reading .rh-margin .toc-mobile { margin-top: var(--s5); padding-top: var(--s2); border-top: 1px solid var(--border); }
+  .reading .rh-margin .toc-mobile summary { padding-block: 0; font-size: 13px; line-height: 18px; }
+  .reading .rh-margin .toc {
+    margin-top: var(--s3); font-size: 13px; line-height: 18px; gap: var(--s2);
+    max-height: 480px; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .reading .rh-margin .toc a { padding-left: 0; border-left: 0; }
 }
 .reading .kicker { font-size: 13px; line-height: 18px; font-weight: var(--w-semibold); color: var(--accent); }
 .reading .kicker a { color: inherit; }
@@ -869,11 +893,10 @@ html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
   font-family: var(--font-serif); font-size: 20px; line-height: 34px; letter-spacing: 0.01em;
   color: var(--text-2);
 }
-.reading .meta-line { margin-top: var(--s5); }
-.reading .meta-line { column-gap: var(--s2); }
+.reading .meta-line { margin-top: 0; }
+.reading .meta-line { gap: var(--s1) var(--s4); }
+/* Items are spaced, not dotted: a wrapped byline never strands a separator. */
 .reading .meta-line .mi { white-space: nowrap; }
-/* The separator rides on the item before it, so no line starts with one. */
-.reading .meta-line .mi:not(:last-child)::after { content: "·"; margin-left: var(--s2); color: var(--text-3); }
 .reading .meta-line .who { color: var(--ink); font-weight: var(--w-medium); }
 .reading .meta-line a { color: var(--text-3); }
 .reading .meta-line a:hover { color: var(--accent); }
@@ -936,12 +959,16 @@ html[data-chrome="hidden"] .reading .masthead { transform: translateY(-100%); }
 .reading .end-mark { display: inline; margin-left: 0.5em; color: var(--accent); }
 
 /* Navigation: the rail TOC on wide screens, a native disclosure otherwise. */
-.reading .read-body > .toc-mobile { margin-bottom: var(--s8); border-top: 1px solid var(--ink); }
-.toc-mobile summary { list-style: none; }
-.toc-mobile summary::-webkit-details-marker { display: none; }
+.reading .toc-mobile { margin-top: var(--s3); }
+.reading .toc-mobile summary { padding-block: var(--s3); font-size: 14px; line-height: 20px; }
+/* Folded TOC keeps the native disclosure marker and a 44px tap row; only the
+   always-open margin TOC drops the marker. */
+.reading .toc-mobile summary { min-height: 44px; display: list-item; }
+@media (min-width: 1152px) {
+  .reading .rh-margin .toc-mobile summary { min-height: 0; list-style: none; }
+  .reading .rh-margin .toc-mobile summary::-webkit-details-marker { display: none; }
+}
 .toc-mobile .toc-count { color: var(--text-3); font-weight: var(--w-regular); }
-.toc-mobile[open] .toc-count { color: var(--accent); }
-.reading .read-body > .toc-mobile + * { margin-top: 0; }
 .toc-mobile summary { padding-block: var(--s3); font-size: 14px; line-height: 20px; font-weight: var(--w-medium); cursor: pointer; }
 .toc-mobile .toc { padding-bottom: var(--s4); }
 
