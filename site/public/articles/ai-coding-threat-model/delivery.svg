@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="590" viewBox="0 0 660 590" role="img" aria-labelledby="title">
+<title id="title">应用转发与文件库直传的区别</title>
+<style>text{font:24px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#21202a}.strong{font-weight:650}.tag{font-size:22px;fill:#53505c}.blue{fill:#33297a}.red{fill:#9c3727}.dim{fill:#605f66}.white{fill:#fff}.num{font-family:ui-monospace,monospace}</style>
+<rect width="660" height="590" fill="#faf9f5"/>
+<text x="26" y="47" class="strong blue" text-anchor="start">原方案</text>
+<text x="139" y="47" class="strong" text-anchor="start">应用核对权限，再转发文件</text>
+<path d="M26 68H634" fill="none" stroke="#bab6b2" stroke-width="1" />
+<g transform="translate(78 153)"><path d="M-24 -17h48v30h-48zM-6 13v6m-8 0h28M-23 -8h46M-18 -13h3m3 0h3" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">浏览器</text></g>
+<g transform="translate(330 153)"><path d="M-21 -16H21V-2H-21ZM-21 3H21V17H-21ZM-15 -9h5m-5 19h5" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">应用</text></g>
+<g transform="translate(582 153)"><path d="M-20 -13c0-10 40-10 40 0s-40 10-40 0v26c0 10 40 10 40 0v-26M-20 0c0 10 40 10 40 0" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">文件库</text></g>
+<path d="M127 142H280" fill="none" stroke="#33297a" stroke-width="2.5" /><path d="M270 135L280 142l-10 7" fill="none" stroke="#33297a" stroke-width="2.5" />
+<text x="202" y="126" class="tag" text-anchor="middle">请求下载</text>
+<path d="M380 142H533" fill="none" stroke="#33297a" stroke-width="2.5" /><path d="M523 135L533 142l-10 7" fill="none" stroke="#33297a" stroke-width="2.5" />
+<text x="456" y="126" class="tag" text-anchor="middle">授权后取件</text>
+<path d="M533 183H380" fill="none" stroke="#136456" stroke-width="2.5" /><path d="M390 176L380 183l10 7" fill="none" stroke="#136456" stroke-width="2.5" />
+<text x="456" y="215" class="tag" text-anchor="middle">文件</text>
+<path d="M280 183H127" fill="none" stroke="#136456" stroke-width="2.5" /><path d="M137 176L127 183l10 7" fill="none" stroke="#136456" stroke-width="2.5" />
+<text x="202" y="215" class="tag" text-anchor="middle">文件</text>
+<rect x="0" y="253" width="660" height="337" fill="#f2f0f8"/>
+<text x="26" y="298" class="strong blue" text-anchor="start">新方案</text>
+<text x="139" y="298" class="strong" text-anchor="start">应用签发地址，文件库传文件</text>
+<path d="M26 317H634" fill="none" stroke="#bab6b2" stroke-width="1" />
+<g transform="translate(78 397)"><path d="M-24 -17h48v30h-48zM-6 13v6m-8 0h28M-23 -8h46M-18 -13h3m3 0h3" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">浏览器</text></g>
+<g transform="translate(330 397)"><path d="M-21 -16H21V-2H-21ZM-21 3H21V17H-21ZM-15 -9h5m-5 19h5" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">应用</text></g>
+<g transform="translate(582 397)"><path d="M-20 -13c0-10 40-10 40 0s-40 10-40 0v26c0 10 40 10 40 0v-26M-20 0c0 10 40 10 40 0" fill="none" stroke="#33297a" stroke-width="2.6" stroke-linejoin="round"/><text x="0" y="56" class="strong" text-anchor="middle">文件库</text></g>
+<path d="M127 388H280" fill="none" stroke="#33297a" stroke-width="2.5" /><path d="M270 381L280 388l-10 7" fill="none" stroke="#33297a" stroke-width="2.5" />
+<text x="202" y="371" class="tag" text-anchor="middle">请求下载</text>
+<path d="M280 421H127" fill="none" stroke="#33297a" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M137 414L127 421l10 7" fill="none" stroke="#33297a" stroke-width="2.5" />
+<text x="202" y="454" class="tag" text-anchor="middle">临时地址</text>
+<text x="467" y="388" class="red" text-anchor="middle">只查签名</text>
+<text x="467" y="420" class="red" text-anchor="middle">和期限</text>
+<path d="M520 396h28" stroke="#9c3727" stroke-width="2"/>
+<circle cx="548" cy="396" r="3" fill="#9c3727"/>
+<g transform="translate(0 14)">
+<path d="M78 480H582" fill="none" stroke="#33297a" stroke-width="2.5" /><path d="M572 473L582 480l-10 7" fill="none" stroke="#33297a" stroke-width="2.5" />
+<rect x="233" y="464" width="194" height="31" fill="#f2f0f8"/>
+<text x="330" y="488" class="tag blue" text-anchor="middle">凭临时地址取件</text>
+<path d="M582 525H78" fill="none" stroke="#136456" stroke-width="2.5" /><path d="M88 518L78 525l10 7" fill="none" stroke="#136456" stroke-width="2.5" />
+<rect x="293" y="510" width="74" height="31" fill="#f2f0f8"/>
+<text x="330" y="533" class="tag" text-anchor="middle">文件</text>
+</g>
+</svg>
