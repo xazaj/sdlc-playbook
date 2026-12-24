@@ -91,6 +91,7 @@ const articles = defineCollection({
     updated: z.coerce.date().optional(),
     source: z.string().url(),
     author: z.string().optional(),
+    illustrated: z.boolean().default(false),
     translated: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     related: z.array(z.string()).default([]),

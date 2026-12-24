@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Reading from '../../components/Reading.astro';
+import '../../styles/illustrated.css';
 import { allArticles, allEntries, longDate, readingMinutes } from '../../lib/catalog';
 
 export const getStaticPaths = (async () => {
@@ -17,7 +18,7 @@ export const getStaticPaths = (async () => {
 const { article, newer, older } = Astro.props;
 const d = article.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
 const minutes = readingMinutes(article.body);
 const host = new URL(d.source).host.replace(/^www\./, '');
 const entries = d.related.length ? await allEntries() : [];
@@ -29,6 +30,8 @@ const link = (a: typeof article | undefined) => a && { href: `${base}/articles/$
     kicker={{ label: '文章', href: `${base}/articles/` }}
     title={d.title} name={d.name} summary={d.summary} body={article.body}
     idPrefix="a" older={link(older)} newer={link(newer)}
+    sectionCount={headings.filter((heading) => heading.depth === 2).length}
+    illustrated={d.illustrated}
   >
     <Fragment slot="byline">
       {d.author && <span class="mi who">{d.author}</span>}

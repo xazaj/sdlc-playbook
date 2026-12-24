@@ -11,13 +11,15 @@ interface Props {
   summary: string;
   body: string | undefined;
   idPrefix: string;
+  illustrated?: boolean;
+  sectionCount?: number;
   older?: Link;
   newer?: Link;
 }
 const { kicker, title, name, summary, body, idPrefix, older, newer } = Astro.props;
-const sections = (body ?? '').split('\n').filter((l) => l.startsWith('## ')).length;
+const sections = Astro.props.sectionCount ?? (body ?? '').split('\n').filter((l) => l.startsWith('## ')).length;
 ---
-<section class="shell opening article-opening">
+<section class="shell opening article-opening" data-illustrated={Astro.props.illustrated || undefined}>
   <div class="read-head">
     <div class="rh-text">
       <p class="kicker"><a href={kicker.href}>{kicker.label}</a></p>
@@ -38,7 +40,7 @@ const sections = (body ?? '').split('\n').filter((l) => l.startsWith('## ')).len
 
 <section class="shell section read-section">
   <div class="article-layout read-layout">
-    <article class="prose article-body read-body" data-id-prefix={idPrefix}>
+    <article class="prose article-body read-body" data-id-prefix={idPrefix} data-illustrated={Astro.props.illustrated || undefined}>
       <slot />
       <footer class="read-end">
         <slot name="end" />
@@ -55,6 +57,23 @@ const sections = (body ?? '').split('\n').filter((l) => l.startsWith('## ')).len
 
 <script>
   const body = document.querySelector<HTMLElement>('.read-body');
+  // Give dense tables row-local labels on small screens. Without JS the
+  // native table and its header remain available at all breakpoints.
+  body?.querySelectorAll<HTMLTableElement>('[data-illustrated] > table').forEach((table) => {
+    const keys = Array.from(table.tHead?.rows[0]?.cells ?? [], (cell) => cell.textContent ?? '');
+    if (keys.length < 3) return;
+    for (const row of table.tBodies[0].rows) {
+      Array.from(row.cells).forEach((cell, i) => {
+        if (!i) return;
+        const label = document.createElement('span');
+        label.className = 'column-label';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = keys[i];
+        cell.prepend(label);
+      });
+    }
+    table.classList.add('stackable');
+  });
   const prefix = body?.dataset.idPrefix ?? 's';
   const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('.read-body h2'));
   const toc = document.getElementById('toc-m');

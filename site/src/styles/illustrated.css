@@ -1,0 +1,123 @@
+/* Long illustrated reads: type, rules and folios borrow the ink of the plates. */
+.reading [data-illustrated] {
+  --plate-ink: #174643;
+  --plate-rust: #963a20;
+  --accent: var(--plate-ink);
+}
+.reading .article-opening[data-illustrated] .read-title {
+  text-wrap: balance;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.28;
+}
+.reading .article-opening[data-illustrated] .toc {
+  counter-reset: contents;
+}
+.reading .article-opening[data-illustrated] .toc a {
+  display: grid;
+  grid-template-columns: 2em 1fr;
+  color: var(--text-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.reading .article-opening[data-illustrated] .toc a::before {
+  counter-increment: contents;
+  content: counter(contents, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: .88em;
+  color: var(--plate-rust);
+}
+.reading .article-opening[data-illustrated] .toc a:hover { text-decoration: underline; }
+.reading .read-body[data-illustrated] { counter-reset: chapter; }
+.reading .read-body[data-illustrated] > h2 {
+  counter-increment: chapter;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s3);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--plate-ink);
+  color: var(--plate-ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 80px;
+}
+.reading .read-body[data-illustrated] > h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  font: 500 22px/32px var(--font-serif);
+  color: var(--plate-rust);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.reading .read-body[data-illustrated] > figure.fig + h2 { margin-top: var(--s6); }
+.reading .read-body[data-illustrated] > .fig-cover + h2 { margin-top: 0; }
+.reading .read-body[data-illustrated] .fig img { display: block; aspect-ratio: 24/13; }
+.reading .read-body[data-illustrated] figcaption { border-color: var(--plate-ink); }
+.reading .read-body[data-illustrated] .fig-no { color: var(--plate-rust); }
+.reading .read-body[data-illustrated] > blockquote {
+  border-color: var(--plate-rust);
+  border-width: 2px;
+  padding-left: var(--s5);
+  margin-block: var(--s6) var(--s1);
+}
+.reading .read-body[data-illustrated] blockquote > * + * { margin-top: var(--s3); }
+.reading .read-body[data-illustrated] blockquote :is(p, li) { color: var(--plate-ink); }
+.reading .read-body[data-illustrated] > pre {
+  margin-block: var(--s6) var(--s1);
+  padding: var(--s5);
+  background: #f2f1e9;
+  color: #123e3b;
+  border-block: 1px solid #bccbc3;
+  font-size: 14px;
+  line-height: 1.8;
+  tab-size: 2;
+}
+.reading .read-body[data-illustrated] > table {
+  margin-block: var(--s6) var(--s1);
+  border-block: 1px solid var(--plate-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.reading .read-body[data-illustrated] :is(td, th) {
+  padding: var(--s3) var(--s3) var(--s3) 0;
+  vertical-align: top;
+}
+.reading .read-body[data-illustrated] :is(td, th):last-child { padding-right: 0; }
+.reading .read-body[data-illustrated] th,
+.reading .read-body[data-illustrated] td:first-child {
+  color: var(--plate-ink);
+  font-weight: var(--w-semibold);
+}
+.reading .read-body[data-illustrated] th { border-bottom-color: #97aca0; }
+.reading .read-body[data-illustrated] tbody tr:last-child td { border-bottom: none; }
+.reading .read-body[data-illustrated] table .column-label { display: none; }
+@media (min-width: 1152px) {
+  .reading .read-body[data-illustrated] > table:has(th:nth-child(3)) { grid-column: margin / -1; }
+  .reading .read-body[data-illustrated] > table:has(th:nth-child(3)) th:first-child { min-width: 6em; }
+}
+@media (max-width: 720px) {
+  .reading .read-body[data-illustrated] > h2 { font-size: 22px; line-height: 1.45; margin-top: var(--s12); }
+  .reading .read-body[data-illustrated] > pre { padding: var(--s3); font-size: 13px; }
+  .reading .read-body[data-illustrated] :is(th, td):first-child { width: 34%; }
+  .reading .read-body[data-illustrated] .stackable,
+  .reading .read-body[data-illustrated] .stackable :is(tbody, tr, td) { display: block; width: 100%; }
+  .reading .read-body[data-illustrated] .stackable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .reading .read-body[data-illustrated] .stackable tr { padding-block: var(--s4); }
+  .reading .read-body[data-illustrated] .stackable tr + tr { border-top: 1px solid #bccbc3; }
+  .reading .read-body[data-illustrated] .stackable td { border: 0; padding: 0; }
+  .reading .read-body[data-illustrated] .stackable td:first-child { font-size: 18px; }
+  .reading .read-body[data-illustrated] .stackable .column-label {
+    display: block;
+    margin-top: var(--s2);
+    font-size: 13px;
+    color: var(--plate-rust);
+    font-weight: var(--w-medium);
+  }
+}
